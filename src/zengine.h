@@ -61,18 +61,6 @@ COMPILER FLAGS:
 /* vulkan */
 #include <vulkan/vulkan.h>
 
-typedef struct ZVertex {
-    float pos[2];
-    float cord[2];
-} ZVertex;
-
-typedef struct ZBuffer {
-    VkBuffer buffer;
-    VkDeviceMemory memory;
-    VkDeviceSize bufferSize;
-    void* mapped;
-} ZBuffer;
-
 typedef struct __attribute__((aligned(16))) Sprite {
     float position[2];
     float scale[2];
@@ -83,11 +71,28 @@ typedef struct __attribute__((aligned(16))) Sprite {
     float padding;
 } Sprite;
 
+typedef struct ZTexture {
+    VkImage image;
+    VkDeviceMemory memory;
+    VkImageView view;
+    VkSampler sampler;
+    VkBuffer buffer;
+    VkDeviceMemory bufferMemory;
+    ZENGINE_BOOL loaded;
+} ZTexture;
+
 typedef struct ZCamera {
     float position[2];
     float zoom[2];
     float aspect;
 } ZCamera;
+
+typedef struct ZBuffer {
+    VkBuffer buffer;
+    VkDeviceMemory memory;
+    VkDeviceSize bufferSize;
+    void* mapped;
+} ZBuffer;
 
 typedef struct SwapChainSupportDetails {
     VkSurfaceCapabilitiesKHR capabilities;
@@ -103,16 +108,6 @@ typedef struct QueueFamilyIndices {
     ZENGINE_BOOL graphicsFamilyHasValue;
     ZENGINE_BOOL presentFamilyHasValue;
 } QueueFamilyIndices;
-
-typedef struct ZTexture {
-    VkImage image;
-    VkDeviceMemory memory;
-    VkImageView view;
-    VkSampler sampler;
-    VkBuffer buffer;
-    VkDeviceMemory bufferMemory;
-    ZENGINE_BOOL loaded;
-} ZTexture;
 
 /* extern vars */
 extern double deltaTime;
@@ -155,7 +150,7 @@ void createBuffer(ZBuffer* buffer, VkDeviceSize instanceSize, unsigned int insta
 ZCamera camera; /* camera position & scale can be changed, camera.aspect is calculated by ZEngine, can be used for UI positioning */
 double deltaTime = 0.0; /* deltaTime, do what you will. Example implementation in main.c */
 
-/* texture vers */
+/* texture vecs */
 struct ZTexture spriteTextures[ZENGINE_MAX_TEXTURES] = {0};
 VkCommandBuffer textureCommandBuffer;
 VkCommandBufferAllocateInfo textureAllocInfo = {(VkStructureType)0};
@@ -258,22 +253,11 @@ void createSwapChain() {
     createInfo.clipped = VK_TRUE;
     createInfo.preTransform = swapChainSupport.capabilities.currentTransform;
     createInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-
-    VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR;
-    for (unsigned int i = 0; i < swapChainSupport.presentModeSize; i++) {
 #ifdef ZENGINE_DISABLE_VSYNC
-        if (swapChainSupport.presentModes[i] == VK_PRESENT_MODE_IMMEDIATE_KHR) {
-            presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
-            break;
-        }
+    createInfo.presentMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
 #else
-        if (swapChainSupport.presentModes[i] == VK_PRESENT_MODE_MAILBOX_KHR) {
-            presentMode = VK_PRESENT_MODE_MAILBOX_KHR;
-            break;
-        }
+    createInfo.presentMode = VK_PRESENT_MODE_FIFO_KHR;
 #endif
-    }
-    createInfo.presentMode = presentMode;
 
     ZENGINE_THROW(vkCreateSwapchainKHR(device_, &createInfo, NULL, &swapChain));
     ZENGINE_THROW(vkGetSwapchainImagesKHR(device_, swapChain, &imageCount, NULL));
@@ -835,10 +819,9 @@ void ZEngineInit() {
     vkGetDeviceQueue(device_, indices.presentFamily, 0, &presentQueue_);
 
     ZENGINE_PRINT("Creating command pool...\n"); //---------------------------------------------------------------------------------------------------------------
-    QueueFamilyIndices queueFamilyIndices = findQueueFamilies(physicalDevice);
     VkCommandPoolCreateInfo commandPoolInfo = {(VkStructureType)0};
     commandPoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-    commandPoolInfo.queueFamilyIndex = queueFamilyIndices.graphicsFamily;
+    commandPoolInfo.queueFamilyIndex = indices.graphicsFamily;
     commandPoolInfo.flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT | VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
 
     ZENGINE_THROW(vkCreateCommandPool(device_, &commandPoolInfo, NULL, &commandPool));
@@ -932,7 +915,7 @@ void ZEngineInit() {
     layoutInfo.pBindings = layoutBindings;
     ZENGINE_THROW(vkCreateDescriptorSetLayout(device_, &layoutInfo, NULL, &descriptorSetLayout));
 
-    VkDescriptorPoolSize poolSizes[2] = {{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1}, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, ZENGINE_MAX_TEXTURES * (ZENGINE_MAX_TEXTURES + 1)}};
+    VkDescriptorPoolSize poolSizes[2] = {{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1}, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, ZENGINE_MAX_TEXTURES}};
     VkDescriptorPoolCreateInfo descriptorPoolInfo = {(VkStructureType)0};
     descriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
     descriptorPoolInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
@@ -969,7 +952,7 @@ void ZEngineInit() {
     pipelineInfo.renderPass = renderPass;
     pipelineInfo.subpass = 0;
     pipelineInfo.basePipelineHandle = VK_NULL_HANDLE;
-    ZENGINE_THROW(vkCreateGraphicsPipelines(device_, VK_NULL_HANDLE, 1, &pipelineInfo, NULL, &graphicsPipeline)); // WINDOWS ERROR
+    ZENGINE_THROW(vkCreateGraphicsPipelines(device_, VK_NULL_HANDLE, 1, &pipelineInfo, NULL, &graphicsPipeline));
 
     vkDestroyShaderModule(device_, shaderStages[0].module, NULL);
     vkDestroyShaderModule(device_, shaderStages[1].module, NULL);
@@ -1087,7 +1070,7 @@ void ZEngineRender() {
     vkWaitForFences(device_, 1, &inFlightFences[currentFrame], VK_TRUE, 0xFFFFFFFFFFFFFFFF);
     /* resize window */
     VkResult result = vkAcquireNextImageKHR(device_, swapChain, 0xFFFFFFFFFFFFFFFF, imageAvailableSemaphores[currentFrame], VK_NULL_HANDLE, &currentImageIndex);
-    if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR || ZEngine_framebufferResized) {
+    if (result == VK_ERROR_OUT_OF_DATE_KHR || ZEngine_framebufferResized) {
         /* recreate swapchain */
         vkDeviceWaitIdle(device_);
         deleteSwapChain();
