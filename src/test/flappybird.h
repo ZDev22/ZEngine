@@ -49,7 +49,7 @@ void tickGame() {
             if (RGFW_isKeyPressed(RGFW_keySpace)) {
                 flappyBirdSpeedY = -1.3f;
                 bird->rotation = 60.f;
-                bird->textureIndex = 0;
+                bird->texture = 0;
 
                 createPipe(2);
                 ZAudioPlay("assets/sounds/bird.mp3");
@@ -62,7 +62,7 @@ void tickGame() {
             }
         }
         else if (bird->position[1] > 2.5f) {
-            bird->textureIndex = 0;
+            bird->texture = 0;
             bird->position[1] = -.25f;
             bird->rotation = 0.f;
             flappyBirdSpeedY = 0.f;
@@ -80,7 +80,7 @@ void tickGame() {
                 flappyBirdDead = 1;
                 flappyBirdSpeedY = -1.5f;
                 bird->rotation = 60.f;
-                bird->textureIndex = 1;
+                bird->texture = 1;
                 ZAudioPlay("assets/sounds/death.mp3");
             }
         }

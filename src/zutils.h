@@ -13,6 +13,8 @@
 
 #include "zengine.h"
 
+typedef unsigned short Texture;
+
 typedef struct {
     unsigned int width;
     unsigned int height;

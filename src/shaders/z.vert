@@ -1,16 +1,16 @@
 #version 460
 
 layout(location = 0) out vec2 texCoord;
-layout(location = 1) flat out uint texIndex;
-layout(location = 2) flat out uint texShader;
+layout(location = 1) flat out uint texture;
+layout(location = 2) flat out float opacity;
 
 struct Sprite {
     vec2 position;
     vec2 scale;
     float rotation;
-    uint textureIndex;
+    float opacity;
+    uint texture;
     float depth;
-    uint shader;
 };
 
 layout(push_constant) uniform Push {
@@ -28,6 +28,6 @@ void main() {
     gl_Position[0] /= camera.aspect;
 
     texCoord = inTexCoord;
-    texIndex = sprites[gl_InstanceIndex].textureIndex;
-    texShader = sprites[gl_InstanceIndex].shader;
+    texture = sprites[gl_InstanceIndex].texture;
+    opacity = sprites[gl_InstanceIndex].opacity;
 }

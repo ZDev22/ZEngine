@@ -65,10 +65,10 @@ typedef struct __attribute__((aligned(16))) Sprite {
     float position[2];
     float scale[2];
     float rotation;
-
-    unsigned int textureIndex;
+    float opacity;
+    unsigned short texture;
+    unsigned short shader;
     float depth;
-    unsigned int shader;
 } Sprite;
 
 typedef struct ZTexture {
@@ -125,7 +125,7 @@ void ZEngineRender();
 void ZEngineDeinit();
 
 /* sprite API */
-Sprite* createSprite(float positionx, float positiony, float scalex, float scaley, float rotation, unsigned int textureIndex);
+Sprite* createSprite(float positionx, float positiony, float scalex, float scaley, float rotation, unsigned short textureIndex);
 void deleteSprite(Sprite* sprite);
 void deleteAllSprites(void);
 
@@ -614,7 +614,7 @@ VkShaderModule createShaderModule(const char* filepath) {
     return shaderModule;
 }
 
-Sprite* createSprite(float positionx, float positiony, float scalex, float scaley, float rotation, unsigned int textureIndex) {
+Sprite* createSprite(float positionx, float positiony, float scalex, float scaley, float rotation, unsigned short textureIndex) {
     if (availibleSpriteSize == 0) {
         if (spritesSize == ZENGINE_MAX_SPRITES) { return NULL; }
 
@@ -623,7 +623,8 @@ Sprite* createSprite(float positionx, float positiony, float scalex, float scale
         sprites[spritesSize].scale[0] = scalex;
         sprites[spritesSize].scale[1] = scaley;
         sprites[spritesSize].rotation = rotation;
-        sprites[spritesSize].textureIndex = textureIndex;
+        sprites[spritesSize].opacity = 1.f;
+        sprites[spritesSize].texture = textureIndex;
 #ifdef ZENGINE_FAST_DEPTH
         sprites[spritesSize].depth = 0.00001f + ((float)spritesSize * 0.00001f);
 #else
@@ -639,8 +640,9 @@ Sprite* createSprite(float positionx, float positiony, float scalex, float scale
         sprites[availibleSprites[availibleSpriteSize]].position[1] = positiony;
         sprites[availibleSprites[availibleSpriteSize]].scale[0] = scalex;
         sprites[availibleSprites[availibleSpriteSize]].scale[1] = scaley;
-        sprites[availibleSprites[availibleSpriteSize]].textureIndex = textureIndex;
+        sprites[availibleSprites[availibleSpriteSize]].texture = textureIndex;
         sprites[availibleSprites[availibleSpriteSize]].rotation = rotation;
+        sprites[availibleSprites[availibleSpriteSize]].opacity = 1.f;
         sprites[availibleSprites[availibleSpriteSize]].shader = 0;
         return &sprites[availibleSprites[availibleSpriteSize]];
     }
@@ -877,7 +879,13 @@ void ZEngineInit() {
 
     VkPipelineColorBlendAttachmentState colorBlendAttachment = {(VkStructureType)0};
     colorBlendAttachment.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
-    colorBlendAttachment.blendEnable = VK_FALSE;
+    colorBlendAttachment.blendEnable = VK_TRUE;
+    colorBlendAttachment.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA;
+    colorBlendAttachment.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+    colorBlendAttachment.colorBlendOp = VK_BLEND_OP_ADD;
+    colorBlendAttachment.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+    colorBlendAttachment.dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO;
+    colorBlendAttachment.alphaBlendOp = VK_BLEND_OP_ADD;
 
     VkPipelineColorBlendStateCreateInfo colorBlending = {(VkStructureType)0};
     colorBlending.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
@@ -1169,7 +1177,7 @@ void ZEngineDeinit() {
     ZENGINE_PRINT("Freeing discriptor pool\n");   vkFreeDescriptorSets(device_, descriptorPool, 1, &spriteDataDescriptorSet);
 
     ZENGINE_PRINT("Freeing textures\n");
-    for (unsigned int i = 0; i < ZENGINE_MAX_TEXTURES; i++) { deleteTexture(i); }
+    for (unsigned short i = 0; i < ZENGINE_MAX_TEXTURES; i++) { deleteTexture(i); }
     vkDestroySampler(device_, spriteTextures[0].sampler, NULL);
     vkFreeCommandBuffers(device_, commandPool, 1, &textureCommandBuffer);
 
