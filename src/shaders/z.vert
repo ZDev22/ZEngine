@@ -1,7 +1,8 @@
 #version 460
 
-layout(location = 0) out vec2 fragTexCoord;
-layout(location = 1) flat out uint fragTextureIndex;
+layout(location = 0) out vec2 texCoord;
+layout(location = 1) flat out uint texIndex;
+layout(location = 2) flat out uint texShader;
 
 struct Sprite {
     vec2 position;
@@ -9,7 +10,7 @@ struct Sprite {
     float rotation;
     uint textureIndex;
     float depth;
-    float padding;
+    uint shader;
 };
 
 layout(push_constant) uniform Push {
@@ -26,6 +27,7 @@ void main() {
     gl_Position = vec4(mat2(cos(rotation), -sin(rotation), sin(rotation), cos(rotation)) * (((inTexCoord - 0.5) * sprites[gl_InstanceIndex].scale) / camera.zoom) + ((sprites[gl_InstanceIndex].position + camera.position) / camera.zoom), sprites[gl_InstanceIndex].depth, 1.0);
     gl_Position[0] /= camera.aspect;
 
-    fragTexCoord = inTexCoord;
-    fragTextureIndex = sprites[gl_InstanceIndex].textureIndex;
+    texCoord = inTexCoord;
+    texIndex = sprites[gl_InstanceIndex].textureIndex;
+    texShader = sprites[gl_InstanceIndex].shader;
 }

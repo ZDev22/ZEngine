@@ -68,7 +68,7 @@ typedef struct __attribute__((aligned(16))) Sprite {
 
     unsigned int textureIndex;
     float depth;
-    float padding;
+    unsigned int shader;
 } Sprite;
 
 typedef struct ZTexture {
@@ -629,6 +629,7 @@ Sprite* createSprite(float positionx, float positiony, float scalex, float scale
 #else
     sprites[spritesSize].depth = .99999f - ((float)spritesSize * 0.00001f);
 #endif
+        sprites[spritesSize].shader = 0;
         spritesSize++;
         return &sprites[spritesSize - 1];
     }
@@ -640,6 +641,7 @@ Sprite* createSprite(float positionx, float positiony, float scalex, float scale
         sprites[availibleSprites[availibleSpriteSize]].scale[1] = scaley;
         sprites[availibleSprites[availibleSpriteSize]].textureIndex = textureIndex;
         sprites[availibleSprites[availibleSpriteSize]].rotation = rotation;
+        sprites[availibleSprites[availibleSpriteSize]].shader = 0;
         return &sprites[availibleSprites[availibleSpriteSize]];
     }
 }
