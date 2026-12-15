@@ -20,8 +20,12 @@ Sprite* bird;
 Sprite* pipes[100];
 unsigned char pipeSize = 0;
 
-void createPipe(unsigned char index) {
-    pipes[pipeSize] = createSprite(0.f, 0.f, .4f, .1f, 0.f, index);
+Texture birdTex = 0;
+Texture pipeTex = 0;
+Texture text = 0;
+
+void createPipe(Texture texture) {
+    pipes[pipeSize] = createSprite(0.f, 0.f, .4f, .1f, 0.f, texture);
     pipeSize++;
 }
 
@@ -31,11 +35,11 @@ void initGame() {
     srand(100);
     loadFont("assets/fonts/Minecraft.png", 7, 0);
 
-    createPNGTexture("assets/img/flappyBird.png", 0);
-    createPNGTexture("assets/img/pipe.png", 1);
-    createText("ZDev", 2, 0);
+    birdTex = createPNGTexture("assets/img/flappyBird.png");
+    pipeTex = createPNGTexture("assets/img/pipe.png");
+    createText("ZDev", &text, 0);
 
-    bird = createSprite(-.7f, 0.f, .1f, .1f, 0.f, 0);
+    bird = createSprite(-.7f, 0.f, .1f, .1f, 0.f, birdTex);
     for (unsigned char i = 0; i < 10; i++) { createPipe(1); }
 }
 
@@ -49,7 +53,7 @@ void tickGame() {
             if (RGFW_isKeyPressed(RGFW_keySpace)) {
                 flappyBirdSpeedY = -1.3f;
                 bird->rotation = 60.f;
-                bird->texture = 0;
+                bird->texture = pipeTex;
 
                 createPipe(2);
                 ZAudioPlay("assets/sounds/bird.mp3");
@@ -57,7 +61,7 @@ void tickGame() {
 
             if (bird->position[1] > 1.f || bird->position[1] < -1.f) {
                 flappyBirdDead = 1;
-                createText("aa", 3, 0);
+                createText("aa", &text, 0);
                 ZAudioPlay("assets/sounds/death.mp3");
             }
         }

@@ -2,9 +2,9 @@
 #include "../zutils.h"
 
 void initTest(void) {
-    createPNGTexture("assets/img/flappyBird.png", 0);
+    Texture bird = createPNGTexture("assets/img/flappyBird.png");
     for (unsigned int i = 0; i < ZENGINE_MAX_SPRITES; i++) {
-        createSprite(0.f, 0.f, .5f, .5f, 0.f, 0);
+        createSprite(0.f, 0.f, .5f, .5f, 0.f, bird);
         sprites[spritesSize - 1].shader = 0;
     }
 }

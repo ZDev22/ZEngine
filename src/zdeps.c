@@ -25,6 +25,8 @@ To use along-side zengine.h, use #define ZENGINE_DEPS_DEFINED */
 
 /* AUDIO */
 #define SOKOL_IMPL
+#define MINIMP3_IMPLEMENTATION
+#define MINIMP3_FLOAT_OUTPUT
 
 /* STB_TRUETYPE */
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -41,6 +43,8 @@ To use along-side zengine.h, use #define ZENGINE_DEPS_DEFINED */
 /* DEPENDENCIES */
 #include "deps/RGFW.h"
 #include "deps/sokol_audio.h"
+#include "deps/minimp3.h"
+#include "deps/minimp3_ex.h"
 
 #undef RGFW_IMPLEMENTATION
 #undef SOKOL_AUDIO_IMPL

@@ -110,14 +110,12 @@ typedef struct QueueFamilyIndices {
 } QueueFamilyIndices;
 
 /* extern vars */
-extern double deltaTime;
-extern struct ZTexture spriteTextures[ZENGINE_MAX_TEXTURES];
 extern struct Sprite sprites[ZENGINE_MAX_SPRITES];
 extern unsigned int spritesSize;
-extern unsigned int availibleSpriteSize;
 extern ZCamera camera;
 extern ZENGINE_BOOL ZEngine_framebufferResized;
 extern RGFW_window* zwindow;
+extern double deltaTime;
 
 /* ZENGINE FORWARD-DECLARED FUNCTIONS */
 void ZEngineInit();
@@ -140,7 +138,8 @@ void createSwapChain();
 void deleteSwapChain();
 
 /* texture funcs*/
-void createTexture(const unsigned char* data, unsigned int index, unsigned int width, unsigned int height, VkFormat format);
+void deleteTexture(unsigned short index);
+unsigned short createTexture(const unsigned char* data, unsigned int width, unsigned int height, VkFormat format);
 
 /* buffer funcs */
 void createBuffer(ZBuffer* buffer, VkDeviceSize instanceSize, unsigned int instanceCount, VkBufferUsageFlags usageFlags, VkMemoryPropertyFlags memoryPropertyFlags);
@@ -152,6 +151,9 @@ double deltaTime = 0.0; /* deltaTime, do what you will. Example implementation i
 
 /* texture vecs */
 struct ZTexture spriteTextures[ZENGINE_MAX_TEXTURES] = {0};
+unsigned short spriteTextureSize = 0;
+unsigned short availibleSpriteTextures[ZENGINE_MAX_TEXTURES];
+unsigned short availibleSpriteTextureSize = 0;
 VkCommandBuffer textureCommandBuffer;
 VkCommandBufferAllocateInfo textureAllocInfo = {(VkStructureType)0};
 VkMemoryAllocateInfo textureMoreAllocInfo = {(VkStructureType)0};
@@ -436,22 +438,28 @@ void deleteSwapChain() {
 }
 
 /* TEXTURE FUNCTIONS */
-void deleteTexture(unsigned int index) {
+void deleteTexture(unsigned short index) {
     if (spriteTextures[index].loaded) {
         vkDeviceWaitIdle(device_);
         vkDestroyImageView(device_, spriteTextures[index].view, NULL);
         vkDestroyImage(device_, spriteTextures[index].image, NULL);
         vkFreeMemory(device_, spriteTextures[index].memory, NULL);
+
+        availibleSpriteTextures[availibleSpriteTextureSize] = index;
+        availibleSpriteTextureSize++;
     }
 }
 
-void createTexture(const unsigned char* data, unsigned int index, unsigned int width, unsigned int height, VkFormat format) {
-#ifdef ZENGINE_DEBUG
-    if (index > ZENGINE_MAX_TEXTURES - 1) {
-        ZENGINE_PRINT("The texture you are trying to load exceeds the texture limit! Please make sure -DZENGINE_MAX_TEXTURES is higher than the loaded index!");
-        return;
+unsigned short createTexture(const unsigned char* data, unsigned int width, unsigned int height, VkFormat format) {
+    unsigned short index = 0;
+    if (availibleSpriteTextureSize != 0) {
+        availibleSpriteTextureSize--;
+        index = availibleSpriteTextures[availibleSpriteTextureSize];
     }
-#endif
+    else {
+        index = spriteTextureSize;
+        spriteTextureSize++;
+    }
 
     deleteTexture(index);
     spriteTextures[index].loaded = 1;
@@ -504,6 +512,7 @@ void createTexture(const unsigned char* data, unsigned int index, unsigned int w
     textureMoreImageInfo.imageView = spriteTextures[index].view;
     textureImageWrite.dstArrayElement = index;
     vkUpdateDescriptorSets(device_, 1, &textureImageWrite, 0, NULL);
+    return index;
 }
 
 /* ZENIGNE HELPER FUNCTIONS */
@@ -626,9 +635,9 @@ Sprite* createSprite(float positionx, float positiony, float scalex, float scale
         sprites[spritesSize].opacity = 1.f;
         sprites[spritesSize].texture = textureIndex;
 #ifdef ZENGINE_FAST_DEPTH
-        sprites[spritesSize].depth = 0.00001f + ((float)spritesSize * 0.00001f);
+        sprites[spritesSize].depth = .00001f + ((float)spritesSize * .00001f);
 #else
-    sprites[spritesSize].depth = .99999f - ((float)spritesSize * 0.00001f);
+        sprites[spritesSize].depth = .99999f - ((float)spritesSize * .00001f);
 #endif
         sprites[spritesSize].shader = 0;
         spritesSize++;

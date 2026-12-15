@@ -33,9 +33,12 @@ void ZUtilsDeinit(void); // deinit ZUtils
 
 /* texture creation */
 ZUtilsPNG* ZUtilsLoadPNG(const char* filepath); // load a png from a file
-void createPNGTexture(const char* filepath, unsigned int index); // create a texture from a png
+Texture createPNGTexture(const char* filepath); // create a texture from a png
+void recreatePNGTexture(const char* filepath, Texture texture); // reload a Texture var
+
+/* font creation */
 void loadFont(const char* filepath, unsigned char typeface, unsigned char index); // load fonts
-void createText(const char* text, unsigned char textureIndex, unsigned int fontIndex); // create a texture based on text and font
+void createText(const char* text, Texture* texture, unsigned int fontIndex); // create a texture based on text and font
 
 extern float mousepos[2];
 extern i32 mouseposint[2];
@@ -108,13 +111,20 @@ ZUtilsPNG* ZUtilsLoadPNG(const char* filepath) {
     return PNG;
 }
 
-void createPNGTexture(const char* filepath, unsigned int index) {
+Texture createPNGTexture(const char* filepath) {
     ZUtilsPNG* PNG = ZUtilsLoadPNG(filepath);
     if (PNG != NULL) {
-        createTexture(PNG->pixels, index, PNG->width, PNG->height, VK_FORMAT_R8G8B8A8_SRGB);
+        Texture texture = createTexture(PNG->pixels, PNG->width, PNG->height, VK_FORMAT_R8G8B8A8_SRGB);
         free(PNG->pixels);
         free(PNG);
+        return texture;
     }
+    return ZENGINE_MAX_TEXTURES - 1;
+}
+
+void recreatePNGTexture(const char* filepath, Texture texture) {
+    deleteTexture(texture);
+    createPNGTexture(filepath);
 }
 
 void loadFont(const char* filepath, unsigned char typeface, unsigned char index) {
@@ -133,7 +143,7 @@ void drawLetter(ZUtilsPNG* PNG, unsigned short targetGlyph, unsigned short glyph
     }
 }
 
-void createText(const char* text, unsigned char textureIndex, unsigned int fontIndex) {
+void createText(const char* text, Texture* texture, unsigned int fontIndex) {
     /* size is how many characters are in the text.
      * zutilsFont[fontIndex].typeface is how many pixels the  (square) letters are */
     unsigned short size = strlen(text);
@@ -153,7 +163,7 @@ void createText(const char* text, unsigned char textureIndex, unsigned int fontI
         else { drawLetter(&PNG, i, (unsigned char)text[i] - '0' + 52, fontIndex); }
     }
 
-    createTexture(PNG.pixels, textureIndex, PNG.width, PNG.height, VK_FORMAT_R8G8B8A8_SRGB);
+    *texture = createTexture(PNG.pixels, PNG.width, PNG.height, VK_FORMAT_R8G8B8A8_SRGB);
     free(PNG.pixels);
 }
 
