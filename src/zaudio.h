@@ -69,48 +69,7 @@ void ZAudioPlay(const char* filepath) {
         if (zaudio[i].active) { continue; }
 
         memset(&zaudio[i].dec, 0, sizeof(zaudio[i].dec));
-
-#if defined(__linux__)
-        int file;
-        struct stat st;
-
-        file = open(filepath, O_RDONLY);
-        if (file < 0 || fstat(file, &st) < 0) {
-            close(file);
-            return;
-        }
-
-        zaudio[i].dec.file.size = st.st_size;
-
-        zaudio[i].dec.file.buffer = (const uint8_t *)mmap(NULL, st.st_size, PROT_READ, MAP_PRIVATE | MAP_POPULATE, file, 0);
-        close(file);
-        if (MAP_FAILED == zaudio[i].dec.file.buffer) { return; }
-
-#elif defined(_WIN32)
-    HANDLE file = CreateFileA(filepath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
-
-    HANDLE mapping = NULL;
-    LARGE_INTEGER s;
-    s.LowPart = GetFileSize(file, (DWORD*)&s.HighPart);
-    if (s.LowPart == INVALID_FILE_SIZE && GetLastError() != NO_ERROR)
-        goto error;
-    zaudio[i].dec.size = s.QuadPart;
-
-    mapping = CreateFileMapping(file, NULL, PAGE_READONLY, 0, 0, NULL);
-    if (!mapping)
-        goto error;
-    zaudio[i].dec.buffer = (const uint8_t*)MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, s.QuadPart);
-    CloseHandle(mapping);
-    if (!zaudio[i].dec.buffer)
-        goto error;
-
-    CloseHandle(file);
-error:
-    ZAudioClose(zaudio[i].dec);
-    CloseHandle(file);
-    return;
-}
-#endif
+        mp3dec_ex_open(&zaudio[i].dec, filepath, 0);
         memset(&zaudio[i].dec.mp3d.header, 0, 4);
         mp3dec_iterate_buf(zaudio[i].dec.file.buffer, zaudio[i].dec.file.size, mp3dec_load_index, &zaudio[i].dec);
         zaudio[i].dec.buffer_samples = 0;
