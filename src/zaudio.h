@@ -40,7 +40,7 @@ float zaudio_output[ZAUDIO_BUFFER_FRAMES * ZAUDIO_CHANNELS];
 void ZAudioCloseFile(mp3dec_ex_t *dec) {
     free(dec->index.frames);
     if (dec->io && dec->file.buffer) { free((void*)dec->file.buffer); }
-    mp3dec_close_file(dec)
+    mp3dec_close_file(&dec->file);
 }
 
 /* ZAUDIO */
