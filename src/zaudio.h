@@ -40,17 +40,7 @@ float zaudio_output[ZAUDIO_BUFFER_FRAMES * ZAUDIO_CHANNELS];
 void ZAudioCloseFile(mp3dec_ex_t *dec) {
     free(dec->index.frames);
     if (dec->io && dec->file.buffer) { free((void*)dec->file.buffer); }
-
-#if defined(__linux__)
-    if (dec->file.buffer && (dec->file.buffer != MAP_FAILED)) {
-        munmap((void *)dec->file.buffer, dec->file.size);
-    }
-#elif defined(_WIN32)
-    if (dec->file.buffer) { UnmapViewOfFile(dec->file.buffer); }
-#endif
-
-    dec->file.buffer = 0;
-    dec->file.size   = 0;
+    mp3dec_close_file(dec)
 }
 
 /* ZAUDIO */
@@ -117,18 +107,7 @@ void ZAudioDeinit(void) {
         }
     }
 
-    #if defined(_SAUDIO_PULSEAUDIO)
-        _saudio_pulseaudio_backend_shutdown();
-    #elif defined(_SAUDIO_WINDOWS)
-        _saudio_wasapi_backend_shutdown();
-    #elif defined(_SAUDIO_EMSCRIPTEN)
-        _saudio_webaudio_backend_shutdown();
-    #elif defined(_SAUDIO_ANDROID)
-        _saudio_aaudio_backend_shutdown();
-    #elif defined(_SAUDIO_APPLE)
-        _saudio_coreaudio_backend_shutdown();
-    #endif
-
+    _saudio_backend_shutdown();
     _saudio_mutex_destroy(&_saudio.fifo.mutex);
 }
 
