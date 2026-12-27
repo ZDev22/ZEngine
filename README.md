@@ -31,6 +31,7 @@ sudo apt update
 sudo apt install build-essential -y #C
 sudo apt install libx11-dev libxrandr-dev libxkbcommon-dev libegl1-mesa-dev libxcursor-dev libxi-dev -y #X11
 sudo apt install libvulkan-dev libvulkan1 mesa-vulkan-drivers vulkan-tools glslc -y #Vulkan
+sudo apt install libpulse-dev libpng-dev #deps
 ```
 #### Fedora:
 ```bash
