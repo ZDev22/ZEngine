@@ -12,7 +12,6 @@ An example implementation on how to init and use zengine, as well as a few zdeps
 #define ZENGINE_FAST_DEPTH
 #include "zengine.h"
 
-/* zutils is not required, if you don't want to use it remove ZUtilsInit and ZUtilsTick. If you do not include it, you will have to handle window resizing yourself */
 #include "zutils.h"
 
 //#define FPS_CAP 60.f
@@ -46,11 +45,10 @@ int main() {
 #endif
     ZUtilsInit();
     ZEngineInit();
-    initGame();
 
-#if defined(TRACK_FPS) || defined(FPS_CAP)
     clock_gettime(CLOCK_MONOTONIC, &fpsLastTime);
-#endif
+    srand(fpsLastTime.tv_sec);
+    initGame();
     while (!RGFW_window_shouldClose(zwindow)) {
         /* calculate fps */
         clock_gettime(CLOCK_MONOTONIC, &fpsTime);
@@ -74,11 +72,13 @@ int main() {
         }
         fps++;
 #endif
+        /* tick engine */
         ZUtilsTick();
         tickGame();
         ZEngineRender();
     }
 
+    /* deinit engine */
     RGFW_window_close(zwindow);
     zwindow = NULL;
     ZEngineDeinit();

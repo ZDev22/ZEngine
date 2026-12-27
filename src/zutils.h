@@ -23,7 +23,7 @@ typedef struct {
 
 typedef struct {
     ZUtilsPNG* image;
-    unsigned char typeface;
+    unsigned short typeface[2];
 } ZUtilsFont;
 
 /* ZUtils essentials */
@@ -37,7 +37,7 @@ Texture createPNGTexture(const char* filepath); // create a texture from a png
 void recreatePNGTexture(const char* filepath, Texture texture); // reload a Texture var
 
 /* font creation */
-void loadFont(const char* filepath, unsigned char typeface, unsigned char index); // load fonts
+void loadFont(const char* filepath, unsigned short typefacex, unsigned short typefacey, unsigned char index); // load fonts
 void createText(const char* text, Texture* texture, unsigned int fontIndex); // create a texture based on text and font
 
 extern float mousepos[2];
@@ -56,7 +56,7 @@ float mousepos[2] = {0.f};
 i32 mouseposint[2] = {0};
 i32 windowsize[2] = {0};
 
-ZUtilsFont zutilsFont[ZUTILS_MAX_FONTS] = {{NULL, 0}};
+ZUtilsFont zutilsFont[ZUTILS_MAX_FONTS];
 
 /* helper funcs */
 void ZUtils_UpdateMouse(void) {
@@ -127,40 +127,34 @@ void recreatePNGTexture(const char* filepath, Texture texture) {
     createPNGTexture(filepath);
 }
 
-void loadFont(const char* filepath, unsigned char typeface, unsigned char index) {
+void loadFont(const char* filepath, unsigned short typefacex, unsigned short typefacey, unsigned char index) {
     if (zutilsFont[index].image != NULL) {
         free(zutilsFont[index].image->pixels);
         free(zutilsFont[index].image);
     }
 
     zutilsFont[index].image = ZUtilsLoadPNG(filepath);
-    zutilsFont[index].typeface = typeface;
+    zutilsFont[index].typeface[0] = typefacex;
+    zutilsFont[index].typeface[1] = typefacey;
 }
 
 void drawLetter(ZUtilsPNG* PNG, unsigned short targetGlyph, unsigned short glyph, unsigned char fontIndex) {
-    for (unsigned char y = 0; y < zutilsFont[fontIndex].typeface; ++y) {
-        memcpy(PNG->pixels + (y * PNG->width + targetGlyph * zutilsFont[fontIndex].typeface) * 4, zutilsFont[fontIndex].image->pixels + (y * zutilsFont[fontIndex].image->width + glyph * zutilsFont[fontIndex].typeface) * 4, zutilsFont[fontIndex].typeface * 4);
+    for (unsigned short y = 0; y < zutilsFont[fontIndex].typeface[1]; ++y) {
+        memcpy(PNG->pixels + ((y * PNG->width + targetGlyph * zutilsFont[fontIndex].typeface[0]) + targetGlyph) * 4, zutilsFont[fontIndex].image->pixels + (y * zutilsFont[fontIndex].image->width + glyph * zutilsFont[fontIndex].typeface[0]) * 4, zutilsFont[fontIndex].typeface[0] * 4);
     }
 }
 
 void createText(const char* text, Texture* texture, unsigned int fontIndex) {
-    /* size is how many characters are in the text.
-     * zutilsFont[fontIndex].typeface is how many pixels the  (square) letters are */
-    unsigned short size = strlen(text);
+    size_t size = strlen(text);
 
     ZUtilsPNG PNG;
-    /* the total width of the finished texture (the sizex of each character * how many characters there are)*/
-    PNG.width = zutilsFont[fontIndex].typeface * size;
-    /* there is only 1 row of characters, so the total height of the image will be the height of a single character */
-    PNG.height = zutilsFont[fontIndex].typeface;
-    /* total pixels is imageSize * colors */
+    PNG.width = (zutilsFont[fontIndex].typeface[0] * size) + size;
+    PNG.height = zutilsFont[fontIndex].typeface[1];
     PNG.pixels = (unsigned char*)calloc(PNG.width * PNG.height, 4);
 
-    /* loop through and parse every letter */
     for (unsigned int i = 0; i < size; i++) {
-        if ((unsigned char)text[i] >= 'a' && (unsigned char)text[i] <= 'z') {  drawLetter(&PNG, i, (unsigned char)text[i] - 'a', fontIndex); }
-        else if ((unsigned char)text[i] >= 'A' && (unsigned char)text[i] <= 'Z') { drawLetter(&PNG, i, (unsigned char)text[i] - 'A' + 26, fontIndex); }
-        else { drawLetter(&PNG, i, (unsigned char)text[i] - '0' + 52, fontIndex); }
+        if (text[i] < 33 || text[i] > 126) { continue; }
+        drawLetter(&PNG, i, text[i] - '!', fontIndex);
     }
 
     *texture = createTexture(PNG.pixels, PNG.width, PNG.height, VK_FORMAT_R8G8B8A8_SRGB);

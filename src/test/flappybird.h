@@ -32,12 +32,11 @@ void createPipe(Texture texture) {
 void initGame() {
     ZAudioInit();
 
-    srand(100);
-    loadFont("assets/fonts/Minecraft.png", 7, 0);
+    loadFont("assets/fonts/microfont.png", 3, 5, 0);
 
     birdTex = createPNGTexture("assets/img/flappyBird.png");
     pipeTex = createPNGTexture("assets/img/pipe.png");
-    createText("ZDev", &text, 0);
+    createText("!@#$%^&*()_+{}|:<>?,./;'[]-=`", &text, 0);
 
     bird = createSprite(-.7f, 0.f, .1f, .1f, 0.f, birdTex);
     for (unsigned char i = 0; i < 10; i++) { createPipe(1); }
