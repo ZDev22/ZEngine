@@ -810,14 +810,8 @@ void ZEngineInit() {
         queueCreateInfos[i] = queueCreateInfo;
     }
 
-    VkPhysicalDeviceVulkan12Features deviceVulkanUpdate = {(VkStructureType)0};
-    deviceVulkanUpdate.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
-    deviceVulkanUpdate.runtimeDescriptorArray = VK_TRUE;
-    deviceVulkanUpdate.shaderSampledImageArrayNonUniformIndexing = VK_TRUE;
-
     VkDeviceCreateInfo deviceInfo = {(VkStructureType)0};
     deviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-    deviceInfo.pNext = &deviceVulkanUpdate;
     deviceInfo.pQueueCreateInfos = queueCreateInfos;
     deviceInfo.queueCreateInfoCount = queueFamilySize;
 
