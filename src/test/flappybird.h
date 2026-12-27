@@ -32,10 +32,10 @@ void createPipe(Texture texture) {
 void initGame() {
     ZAudioInit();
 
-    loadFont("assets/fonts/microfont.png", 3, 5, 0);
+    loadFont("fonts/microfont.png", 3, 5, 0);
 
-    birdTex = createPNGTexture("assets/img/flappyBird.png");
-    pipeTex = createPNGTexture("assets/img/pipe.png");
+    birdTex = createPNGTexture("img/flappyBird.png");
+    pipeTex = createPNGTexture("img/pipe.png");
     createText("!@#$%^&*()_+{}|:<>?,./;'[]-=`", &text, 0);
 
     bird = createSprite(-.7f, 0.f, .1f, .1f, 0.f, birdTex);
@@ -55,13 +55,13 @@ void tickGame() {
                 bird->texture = pipeTex;
 
                 createPipe(2);
-                ZAudioPlay("assets/sounds/bird.mp3");
+                ZAudioPlay("sounds/bird.mp3");
             }
 
             if (bird->position[1] > 1.f || bird->position[1] < -1.f) {
                 flappyBirdDead = 1;
                 createText("aa", &text, 0);
-                ZAudioPlay("assets/sounds/death.mp3");
+                ZAudioPlay("sounds/death.mp3");
             }
         }
         else if (bird->position[1] > 2.5f) {
@@ -84,7 +84,7 @@ void tickGame() {
                 flappyBirdSpeedY = -1.5f;
                 bird->rotation = 60.f;
                 bird->texture = 1;
-                ZAudioPlay("assets/sounds/death.mp3");
+                ZAudioPlay("sounds/death.mp3");
             }
         }
     }
@@ -93,7 +93,7 @@ void tickGame() {
             flappyBirdStarted = 1;
             flappyBirdSpeedY = -1.3f;
             bird->rotation = 60.f;
-            ZAudioPlay("assets/sounds/bird.mp3");
+            ZAudioPlay("sounds/bird.mp3");
         }
     }
 }

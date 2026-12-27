@@ -10,17 +10,16 @@ MAKEFLAGS := -j$(shell nproc)
 all: bin/main postBuild
 
 
-bin/main: $(patsubst %.c,bin/obj/%.o,$(shell find . -name '*.c')) $(patsubst %.cpp,bin/obj/%.o,$(shell find . -name '*.cpp'))
+bin/main: $(patsubst %.c,obj/%.o,$(shell find . -name '*.c')) $(patsubst %.cpp,obj/%.o,$(shell find . -name '*.cpp'))
 	@mkdir -p bin
 	g++ $^ -o $@ $(LDFLAGS)
 
-bin/obj/%.o: %.c
+obj/%.o: %.c
 	@mkdir -p $(dir $@)
 	gcc $(CFLAGS) -c $< -o $@
-bin/obj/%.o: %.cpp
+obj/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	g++ $(CXXFLAGS) -c $< -o $@
 
 postBuild:
-	@mkdir -p bin/assets
-	cp -r src/assets/. bin/assets/
+	cp -r src/assets/. bin/
