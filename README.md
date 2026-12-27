@@ -92,6 +92,7 @@ winget install Ninja-build.Ninja
 ## Linux:
 ```bash
 make
+./shaders.sh
 cd bin
 ./main
 ```
@@ -99,6 +100,7 @@ cd bin
 ```bash
 cmake -G Ninja -B bin -S .
 cmake --build bin
+sh shaders.sh
 cd bin
 .\main.exe
 ```
