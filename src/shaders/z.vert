@@ -19,7 +19,7 @@ layout(push_constant) uniform Push {
     float aspect;
 } camera;
 
-layout(set = 0, binding = 0) readonly buffer SpriteData { Sprite sprites[1000000]; };
+layout(set = 0, binding = 0) readonly buffer SpriteData { Sprite sprites[1]; };
 
 void main() {
     vec2 inTexCoord = vec2(float(gl_VertexIndex & 1), float(gl_VertexIndex >> 1));

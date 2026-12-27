@@ -6,7 +6,7 @@ layout(location = 2) flat in float opacity;
 
 layout(location = 0) out vec4 outColor;
 
-layout(set = 0, binding = 1) uniform sampler2D texSampler[100];
+layout(set = 0, binding = 1) uniform sampler2D texSampler[1];
 
 void main() {
     vec4 color;
